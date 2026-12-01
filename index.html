@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>ศึกประลองการ ÷ (คลัง 100 โจทย์)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Mali:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* สีฝั่งซ้าย: สีฟ้า */
+      --p1-color: #00c8ff;
+      --p1-light: #80e5ff;
+      --p1-bg: rgba(0, 150, 220, 0.24);
+      --p1-glow: rgba(0, 200, 255, 0.6);
+
+      /* สีฝั่งขวา: สีชมพู */
+      --p2-color: #ff4da6;
+      --p2-light: #ffb3d9;
+      --p2-bg: rgba(230, 45, 135, 0.24);
+      --p2-glow: rgba(255, 77, 166, 0.6);
+
+      /* สีโจทย์ตรงกลาง: สีส้ม */
+      --q-orange: #ff8c00;
+      --q-orange-light: #ffb84d;
+      --q-orange-glow: rgba(255, 140, 0, 0.55);
+
+      --gold: #ffd700;
+      --green: #00e676;
+
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Mali', cursive, sans-serif;
+      background: #070d1c;
+      color: #ffffff;
+    }
+
+    @keyframes pulseActive {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.015); }
+    }
+
+    @keyframes bounceAvatar {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -62%) scale(1.12); }
+    }
+
+    @keyframes bouncePop {
+      0% { transform: scale(0.88); opacity: 0; }
+      70% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      10% { transform: translate(-10px, -6px) rotate(-0.7deg); }
+      20% { transform: translate(10px, 5px) rotate(0.7deg); }
+      30% { transform: translate(-8px, 6px) rotate(-0.5deg); }
+      40% { transform: translate(8px, -5px) rotate(0.5deg); }
+      50% { transform: translate(-6px, -3px) rotate(-0.3deg); }
+      60% { transform: translate(6px, 3px) rotate(0.3deg); }
+      70% { transform: translate(-4px, 2px) rotate(-0.2deg); }
+      80% { transform: translate(4px, -2px) rotate(0.2deg); }
+    }
+
+    .screen-shake-active {
+      animation: screenShake 0.55s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+      box-shadow: inset 0 0 55px rgba(255, 23, 68, 0.65);
+    }
+
+    #app {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      padding-top: var(--safe-top);
+      padding-bottom: var(--safe-bottom);
+      padding-left: var(--safe-left);
+      padding-right: var(--safe-right);
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(180deg, rgba(6, 12, 26, 0.68) 0%, rgba(8, 16, 34, 0.82) 100%),
+        url('./a1.jep'),
+        url('./a1.jpeg'),
+        url('./a1.jpg'),
+        radial-gradient(circle at center, #132244 0%, #060a14 100%);
+      background-size: cover;
+      background-position: center;
+    }
+
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 220;
+    }
+
+    .corner-btn-size {
+      width: clamp(38px, 4.8vw, 52px);
+      height: clamp(38px, 4.8vw, 52px);
+      border-radius: clamp(10px, 1.5vw, 14px);
+      border: 2.5px solid var(--q-orange);
+      background: rgba(12, 22, 45, 0.92);
+      box-shadow: 0 0 12px rgba(255, 140, 0, 0.45);
+      flex-shrink: 0;
+    }
+
+    #creator-logo {
+      object-fit: cover;
+      pointer-events: none;
+    }
+
+    #btn-audio {
+      color: #fff;
+      font-size: clamp(17px, 2.4vw, 23px);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s;
+      z-index: 250;
+    }
+
+    #btn-audio:hover {
+      transform: scale(1.08);
+    }
+
+    /* =========================================
+       แถบแสดงคะแนนและเวลาด้านบนสุด
+       ========================================= */
+    .top-scoreboard {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: clamp(6px, 1.2vh, 10px) clamp(8px, 1.5vw, 14px);
+      background: rgba(8, 15, 32, 0.88);
+      border-bottom: 2px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(6px);
+      z-index: 20;
+      gap: clamp(4px, 1vw, 10px);
+      flex-shrink: 0;
+    }
+
+    .hud-center-group {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: clamp(4px, 1vw, 10px);
+      min-width: 0;
+    }
+
+    .player-hud {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(4px, 0.8vw, 8px);
+      padding: clamp(4px, 0.8vh, 6px) clamp(8px, 1.3vw, 14px);
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: clamp(0.78rem, 1.8vw, 1.12rem);
+      transition: all 0.3s ease;
+      white-space: nowrap;
+    }
+
+    .player-hud.p1 {
+      background: var(--p1-bg);
+      border: 2px solid var(--p1-color);
+      color: var(--p1-light);
+    }
+
+    .player-hud.p1.active-turn {
+      background: var(--p1-color);
+      color: #031528;
+      box-shadow: 0 0 18px var(--p1-glow);
+    }
+
+    .player-hud.p2 {
+      background: var(--p2-bg);
+      border: 2px solid var(--p2-color);
+      color: var(--p2-light);
+    }
+
+    .player-hud.p2.active-turn {
+      background: var(--p2-color);
+      color: #ffffff;
+      box-shadow: 0 0 18px var(--p2-glow);
+    }
+
+    .hud-avatar {
+      font-size: clamp(1.1rem, 2.3vw, 1.65rem);
+      line-height: 1;
+    }
+
+    .hud-badge {
+      font-family: 'Fredoka', sans-serif;
+      background: rgba(0, 0, 0, 0.32);
+      padding: 1px clamp(7px, 1vw, 10px);
+      border-radius: 9px;
+      font-size: clamp(0.9rem, 2vw, 1.3rem);
+    }
+
+    .timer-pill {
+      font-family: 'Fredoka', sans-serif;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      padding: 1px clamp(6px, 0.9vw, 9px);
+      border-radius: 9px;
+      font-size: clamp(0.78rem, 1.7vw, 1.1rem);
+    }
+
+    .timer-pill.low-time {
+      background: #ff1744;
+      color: #fff;
+      border-color: #fff;
+      animation: pulseActive 0.6s infinite;
+    }
+
+    .round-badge {
+      background: rgba(255, 140, 0, 0.22);
+      border: 2px solid var(--q-orange);
+      color: #ffd180;
+      padding: clamp(4px, 0.8vh, 6px) clamp(10px, 1.5vw, 16px);
+      border-radius: 16px;
+      font-weight: 700;
+      font-size: clamp(0.8rem, 1.9vw, 1.18rem);
+      white-space: nowrap;
+    }
+
+    /* =========================================
+       ลู่วิ่งเข้าหาเส้นชัยตรงกลางด้านบน
+       ========================================= */
+    .race-track-wrapper {
+      width: 100%;
+      max-width: min(760px, 94vw);
+      margin: clamp(16px, 2.4vh, 22px) auto clamp(2px, 0.6vh, 6px) auto;
+      padding: 2px 12px 0 12px;
+      z-index: 15;
+      flex-shrink: 0;
+    }
+
+    .race-track {
+      position: relative;
+      height: clamp(34px, 5vh, 44px);
+      border-radius: 22px;
+      background: linear-gradient(90deg, rgba(0, 200, 255, 0.28) 0%, rgba(255, 255, 255, 0.12) 50%, rgba(255, 77, 166, 0.28) 100%);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+    }
+
+    .finish-line-center {
+      position: absolute;
+      left: 50%;
+      top: -3px;
+      bottom: -3px;
+      transform: translateX(-50%);
+      width: 10px;
+      background: repeating-linear-gradient(
+        45deg,
+        #ffffff,
+        #ffffff 5px,
+        #111111 5px,
+        #111111 10px
+      );
+      border: 2px solid var(--gold);
+      border-radius: 6px;
+      box-shadow: 0 0 14px var(--gold);
+      z-index: 2;
+    }
+
+    .finish-flag-label {
+      position: absolute;
+      top: -19px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--gold);
+      color: #111;
+      font-size: clamp(0.68rem, 1.5vw, 0.84rem);
+      font-weight: 700;
+      padding: 1px 9px;
+      border-radius: 8px;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+      z-index: 3;
+    }
+
+    .racer-token {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      font-size: clamp(1.5rem, 3.2vw, 1.95rem);
+      z-index: 5;
+      transition: left 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.7));
+      animation: bounceAvatar 1.4s infinite ease-in-out;
+    }
+
+    #racer-p1 { left: 6%; }
+    #racer-p2 { left: 94%; }
+
+    /* =========================================
+       โซนโจทย์ตรงกลาง (สีส้ม)
+       ========================================= */
+    .center-arena {
+      padding: clamp(4px, 0.9vh, 8px) clamp(10px, 2vw, 16px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      flex-shrink: 0;
+    }
+
+    .question-box {
+      width: 100%;
+      max-width: min(680px, 94vw);
+      background: linear-gradient(135deg, rgba(65, 28, 4, 0.94), rgba(38, 16, 2, 0.96));
+      border: 3px solid var(--q-orange);
+      border-radius: clamp(18px, 2.5vw, 26px);
+      padding: clamp(8px, 1.6vh, 18px) clamp(12px, 2vw, 20px);
+      text-align: center;
+      box-shadow: 0 0 26px var(--q-orange-glow), inset 0 0 16px rgba(255, 140, 0, 0.22);
+    }
+
+    .equation-display {
+      font-family: 'Fredoka', 'Mali', sans-serif;
+      font-size: clamp(1.9rem, 5vw, 3.8rem);
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #fff3e0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(8px, 1.8vw, 14px);
+      flex-wrap: nowrap;
+    }
+
+    .div-sign {
+      color: var(--q-orange-light);
+      text-shadow: 0 0 14px var(--q-orange);
+    }
+
+    .answer-slot {
+      min-width: clamp(68px, 11vw, 118px);
+      height: clamp(46px, 6.8vh, 74px);
+      background: rgba(255, 140, 0, 0.18);
+      border: 2.5px dashed var(--q-orange-light);
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffd180;
+      padding: 0 10px;
+    }
+
+    .feedback-msg {
+      margin-top: clamp(4px, 0.7vh, 8px);
+      min-height: clamp(20px, 2.8vh, 26px);
+      font-size: clamp(0.88rem, 2.1vw, 1.25rem);
+      font-weight: 700;
+    }
+
+    /* =========================================
+       พื้นที่ 2 ทีม ซ้าย (สีฟ้า) - ขวา (สีชมพู)
+       ========================================= */
+    .teams-split {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(8px, 1.5vw, 14px);
+      padding: clamp(4px, 0.8vh, 8px) clamp(10px, 1.8vw, 16px) clamp(8px, 1.5vh, 14px) clamp(10px, 1.8vw, 16px);
+      overflow: hidden;
+    }
+
+    .team-panel {
+      height: 100%;
+      min-height: 0;
+      border-radius: clamp(18px, 2.4vw, 26px);
+      padding: clamp(8px, 1.3vh, 16px) clamp(8px, 1.5vw, 16px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.35s ease;
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(6px);
+    }
+
+    .team-panel.left-team {
+      background: linear-gradient(160deg, rgba(0, 145, 220, 0.26), rgba(4, 22, 46, 0.9));
+      border: 3px solid var(--p1-color);
+    }
+
+    .team-panel.right-team {
+      background: linear-gradient(200deg, rgba(235, 50, 140, 0.26), rgba(44, 6, 26, 0.9));
+      border: 3px solid var(--p2-color);
+    }
+
+    .team-panel.inactive {
+      opacity: 0.34;
+      filter: grayscale(0.55);
+      pointer-events: none;
+    }
+
+    .team-panel.active {
+      opacity: 1;
+      filter: none;
+      animation: pulseActive 2.2s infinite ease-in-out;
+    }
+
+    .team-panel.left-team.active {
+      box-shadow: 0 0 26px var(--p1-glow), inset 0 0 16px rgba(0, 200, 255, 0.2);
+    }
+
+    .team-panel.right-team.active {
+      box-shadow: 0 0 26px var(--p2-glow), inset 0 0 16px rgba(255, 77, 166, 0.2);
+    }
+
+    .team-header {
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .team-title {
+      font-size: clamp(0.95rem, 2.2vw, 1.5rem);
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .left-team .team-title { color: var(--p1-color); }
+    .right-team .team-title { color: var(--p2-color); }
+
+    .team-status {
+      font-size: clamp(0.75rem, 1.6vw, 0.95rem);
+      color: #e2e8f0;
+      margin-top: 2px;
+    }
+
+    .numpad {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: clamp(4px, 0.9vh, 9px);
+      width: 100%;
+      max-width: 320px;
+      max-height: 290px;
+      margin: auto 0;
+      padding-top: 4px;
+    }
+
+    .num-btn {
+      font-family: 'Fredoka', 'Mali', sans-serif;
+      font-size: clamp(1.05rem, 2.4vw, 1.55rem);
+      font-weight: 700;
+      width: 100%;
+      height: 100%;
+      border-radius: clamp(10px, 1.6vw, 15px);
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s, background 0.15s;
+    }
+
+    .num-btn:active {
+      transform: scale(0.92);
+    }
+
+    .left-team .num-btn:hover {
+      background: rgba(0, 200, 255, 0.35);
+      border-color: var(--p1-color);
+    }
+
+    .right-team .num-btn:hover {
+      background: rgba(255, 77, 166, 0.35);
+      border-color: var(--p2-color);
+    }
+
+    .num-btn.clear-btn {
+      background: rgba(255, 140, 0, 0.25);
+      border-color: var(--q-orange);
+      color: #ffd180;
+      font-family: 'Mali', sans-serif;
+      font-size: clamp(0.85rem, 1.9vw, 1.15rem);
+    }
+
+    .num-btn.submit-btn {
+      background: linear-gradient(135deg, #00c853, #00e676);
+      border-color: #ffffff;
+      color: #041c0d;
+      font-family: 'Mali', sans-serif;
+      font-size: clamp(0.85rem, 1.9vw, 1.15rem);
+      box-shadow: 0 0 10px rgba(0, 230, 118, 0.45);
+    }
+
+    /* =========================================
+       หน้าจอเริ่มต้น & หน้าจอจบเกม
+       ========================================= */
+    .overlay-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(5, 10, 22, 0.92);
+      backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: calc(12px + var(--safe-top)) 14px calc(12px + var(--safe-bottom)) 14px;
+      overflow-y: auto;
+    }
+
+    .overlay-screen.hidden {
+      display: none;
+    }
+
+    .overlay-card {
+      position: relative;
+      z-index: 160;
+      max-width: 740px;
+      width: 96%;
+      max-height: 92dvh;
+      overflow-y: auto;
+      background: rgba(12, 22, 46, 0.96);
+      border: 3px solid var(--q-orange);
+      border-radius: 26px;
+      padding: clamp(14px, 2.5vh, 28px) clamp(14px, 2.5vw, 22px);
+      box-shadow: 0 0 40px rgba(255, 140, 0, 0.35);
+      animation: bouncePop 0.45s ease;
+    }
+
+    .title-hero {
+      font-size: clamp(1.8rem, 4.8vw, 3.1rem);
+      font-weight: 700;
+      background: linear-gradient(90deg, var(--p1-color), var(--q-orange-light), var(--p2-color));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+
+    .instructions-subtle {
+      font-size: clamp(0.78rem, 1.7vw, 0.94rem);
+      color: #94a3b8;
+      line-height: 1.45;
+      margin-bottom: clamp(10px, 2vh, 16px);
+    }
+
+    .char-select-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: clamp(12px, 2.2vh, 20px);
+    }
+
+    .char-box {
+      padding: 10px;
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .char-box.p1 {
+      background: rgba(0, 200, 255, 0.12);
+      border: 2.5px solid var(--p1-color);
+    }
+
+    .char-box.p2 {
+      background: rgba(255, 77, 166, 0.12);
+      border: 2.5px solid var(--p2-color);
+    }
+
+    .char-box-title {
+      font-weight: 700;
+      font-size: clamp(0.9rem, 2vw, 1.05rem);
+    }
+
+    .char-box.p1 .char-box-title { color: var(--p1-color); }
+    .char-box.p2 .char-box-title { color: var(--p2-color); }
+
+    .avatar-options {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .avatar-choice {
+      width: clamp(34px, 4.5vw, 40px);
+      height: clamp(34px, 4.5vw, 40px);
+      border-radius: 11px;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      font-size: clamp(1.25rem, 2.2vw, 1.45rem);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s, border-color 0.15s, background 0.15s;
+    }
+
+    .avatar-choice:hover {
+      transform: scale(1.12);
+    }
+
+    .char-box.p1 .avatar-choice.selected {
+      border-color: var(--p1-color);
+      background: rgba(0, 200, 255, 0.35);
+      box-shadow: 0 0 12px var(--p1-glow);
+      transform: scale(1.12);
+    }
+
+    .char-box.p2 .avatar-choice.selected {
+      border-color: var(--p2-color);
+      background: rgba(255, 77, 166, 0.35);
+      box-shadow: 0 0 12px var(--p2-glow);
+      transform: scale(1.12);
+    }
+
+    .primary-btn {
+      font-family: 'Mali', sans-serif;
+      font-size: clamp(1.05rem, 2.4vw, 1.4rem);
+      font-weight: 700;
+      padding: clamp(11px, 1.8vh, 14px) clamp(28px, 4vw, 38px);
+      border-radius: 20px;
+      border: none;
+      cursor: pointer;
+      color: #111;
+      background: linear-gradient(90deg, var(--q-orange), var(--gold));
+      box-shadow: 0 0 22px rgba(255, 140, 0, 0.55);
+      transition: transform 0.2s;
+    }
+
+    .primary-btn:hover {
+      transform: scale(1.05);
+    }
+
+    .final-scores {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .final-team-box {
+      padding: 14px;
+      border-radius: 18px;
+      font-weight: 700;
+    }
+
+    .final-team-box.p1 {
+      background: rgba(0, 200, 255, 0.18);
+      border: 2.5px solid var(--p1-color);
+      color: var(--p1-color);
+    }
+
+    .final-team-box.p2 {
+      background: rgba(255, 77, 166, 0.18);
+      border: 2.5px solid var(--p2-color);
+      color: var(--p2-color);
+    }
+
+    .final-big-num {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(2rem, 4.5vw, 2.5rem);
+      color: #ffffff;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 680px) {
+      .hud-label-text {
+        display: none;
+      }
+      .char-select-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-height: 540px) {
+      .race-track-wrapper {
+        margin-top: 14px;
+        margin-bottom: 2px;
+      }
+      .race-track {
+        height: 30px;
+      }
+      .question-box {
+        padding: 6px 12px;
+      }
+      .equation-display {
+        font-size: clamp(1.6rem, 4.5vw, 2.4rem);
+      }
+      .answer-slot {
+        height: 40px;
+      }
+      .feedback-msg {
+        margin-top: 2px;
+        min-height: 18px;
+        font-size: 0.85rem;
+      }
+      .team-status {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div id="app">
+  <!-- Canvas พลุโปรยจากบนลงล่างเมื่อตอบถูก + พลุฉลองจบเกม -->
+  <canvas id="fx-canvas"></canvas>
+
+  <!-- แถบคะแนนและเวลาด้านบนสุด -->
+  <header class="top-scoreboard">
+    <img id="creator-logo" class="corner-btn-size" src="./a.jeg" onerror="this.onerror=null; this.src='./a.jpeg';" alt="โลโก้ผู้สร้าง" />
+
+    <div class="hud-center-group">
+      <div class="player-hud p1 active-turn" id="top-p1-card">
+        <span class="hud-avatar" id="hud-avatar-1">🥷🏻</span>
+        <span class="hud-label-text">ผู้เล่น 1</span>
+        <span class="hud-badge" id="p1-score">0</span>
+        <span class="timer-pill" id="timer-p1">⏱️ 01:00</span>
+      </div>
+
+      <div class="round-badge" id="round-badge">ข้อที่ 1 / 10</div>
+
+      <div class="player-hud p2" id="top-p2-card">
+        <span class="timer-pill" id="timer-p2">⏱️ 01:00</span>
+        <span class="hud-badge" id="p2-score">0</span>
+        <span class="hud-label-text">ผู้เล่น 2</span>
+        <span class="hud-avatar" id="hud-avatar-2">🤴🏻</span>
+      </div>
+    </div>
+
+    <button id="btn-audio" class="corner-btn-size" title="เปิด/ปิดเสียง">🔊</button>
+  </header>
+
+  <!-- เส้นชัยตรงกลางด้านบน -->
+  <div class="race-track-wrapper">
+    <div class="race-track">
+      <span class="finish-flag-label">🏁 เส้นชัย</span>
+      <div class="finish-line-center"></div>
+      <div class="racer-token" id="racer-p1">🥷🏻</div>
+      <div class="racer-token" id="racer-p2">🤴🏻</div>
+    </div>
+  </div>
+
+  <!-- โซนโจทย์ตรงกลาง (สีส้ม) -->
+  <section class="center-arena">
+    <div class="question-box" id="question-box">
+      <div class="equation-display">
+        <span id="q-dividend">10</span>
+        <span class="div-sign">÷</span>
+        <span id="q-divisor">5</span>
+        <span>=</span>
+        <span class="answer-slot" id="answer-slot">?</span>
+      </div>
+      <div class="feedback-msg" id="feedback-msg"></div>
+    </div>
+  </section>
+
+  <!-- แบ่ง 2 ทีม ซ้าย (สีฟ้า) - ขวา (สีชมพู) -->
+  <main class="teams-split">
+    <div class="team-panel left-team active" id="panel-p1">
+      <div class="team-header">
+        <div class="team-title"><span id="panel-avatar-1">🥷🏻</span> ผู้เล่น 1 (ซ้าย)</div>
+        <div class="team-status" id="status-p1">กดตัวเลขคำตอบเลย!</div>
+      </div>
+      <div class="numpad" data-player="1"></div>
+    </div>
+
+    <div class="team-panel right-team inactive" id="panel-p2">
+      <div class="team-header">
+        <div class="team-title"><span id="panel-avatar-2">🤴🏻</span> ผู้เล่น 2 (ขวา)</div>
+        <div class="team-status" id="status-p2">รอสลับตาเล่น...</div>
+      </div>
+      <div class="numpad" data-player="2"></div>
+    </div>
+  </main>
+
+  <!-- หน้าแรก: หัวข้อ + คำชี้แจงขนาดเล็ก + เลือกตัวละคร -->
+  <div class="overlay-screen" id="start-overlay">
+    <div class="overlay-card">
+      <h1 class="title-hero">ศึกประลองการ ÷</h1>
+      <p class="instructions-subtle">
+        คำชี้แจง: แบ่งเป็น 2 ทีม (ซ้าย-ขวา) สลับกันตอบโจทย์การหาร 2 หลัก ÷ 1 หลัก คนละ 1 ครั้ง รวม 10 ข้อ 
+        (สุ่มจากคลัง 100 โจทย์ไม่ซ้ำรอบ ตอบถูกได้ข้อละ 1 คะแนน มีเวลาเล่นฝั่งละ 1 นาที)
+      </p>
+
+      <div class="char-select-grid">
+        <div class="char-box p1">
+          <div class="char-box-title">🔵 เลือกตัวละคร ผู้เล่น 1 (ซ้าย)</div>
+          <div class="avatar-options" id="avatar-list-1"></div>
+        </div>
+        <div class="char-box p2">
+          <div class="char-box-title">🩷 เลือกตัวละคร ผู้เล่น 2 (ขวา)</div>
+          <div class="avatar-options" id="avatar-list-2"></div>
+        </div>
+      </div>
+
+      <button class="primary-btn" id="btn-start">▶ เริ่มประลอง</button>
+    </div>
+  </div>
+
+  <!-- หน้าสรุปผล + พลุเต็มจอตลอดเวลา -->
+  <div class="overlay-screen hidden" id="end-overlay">
+    <div class="overlay-card">
+      <h2 class="title-hero" id="winner-title">🏆 ผู้เล่น(ซ้าย)ชนะ!</h2>
+      <p id="winner-subtitle" style="font-size: 1.05rem; color: #cbd5e1;">สรุปผลการแข่งขันศึกประลองการ ÷</p>
+      <div class="final-scores">
+        <div class="final-team-box p1">
+          <div id="final-name-1">🥷🏻 ผู้เล่น 1 (ฝั่งซ้าย)</div>
+          <div class="final-big-num" id="final-p1">0</div>
+          <div>คะแนน</div>
+        </div>
+        <div class="final-team-box p2">
+          <div id="final-name-2">🤴🏻 ผู้เล่น 2 (ฝั่งขวา)</div>
+          <div class="final-big-num" id="final-p2">0</div>
+          <div>คะแนน</div>
+        </div>
+      </div>
+      <button class="primary-btn" id="btn-restart">🔄 เล่นใหม่อีกครั้ง</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ==========================================================================
+   1. ระบบเสียงดนตรีจังหวะเร็วสนุกๆ + เสียงดีใจเมื่อตอบถูก + เสียงตอบผิด
+   ========================================================================== */
+class FastArcadeSound {
+  constructor() {
+    this.ctx = null;
+    this.isMuted = false;
+    this.bgmTimer = null;
+    this.step = 0;
+  }
+
+  unlock() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      this.ctx = new AudioCtx();
+    }
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    if (!this.bgmTimer) this.startUpbeatBGM();
+  }
+
+  toggleMute() {
+    this.isMuted = !this.isMuted;
+    document.getElementById('btn-audio').textContent = this.isMuted ? '🔇' : '🔊';
+    if (!this.isMuted) {
+      this.unlock();
+      this.tap();
+    }
+  }
+
+  playTone(freq, type = 'triangle', dur = 0.12, vol = 0.15, delay = 0) {
+    if (this.isMuted || !this.ctx) return;
+    const t = this.ctx.currentTime + delay;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    gain.gain.setValueAtTime(vol, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(t);
+    osc.stop(t + dur);
+  }
+
+  tap() {
+    this.playTone(680, 'triangle', 0.06, 0.16);
+  }
+
+  cheerCorrect() {
+    const chord1 = [523.25, 659.25, 783.99];
+    chord1.forEach(f => this.playTone(f, 'triangle', 0.16, 0.14, 0));
+    this.playTone(659.25, 'square', 0.12, 0.13, 0.11);
+    this.playTone(783.99, 'square', 0.12, 0.13, 0.21);
+    const chord2 = [1046.50, 1318.51, 1567.98];
+    chord2.forEach(f => this.playTone(f, 'triangle', 0.36, 0.18, 0.31));
+  }
+
+  wrong() {
+    this.playTone(240, 'sawtooth', 0.18, 0.22, 0);
+    this.playTone(175, 'sawtooth', 0.32, 0.22, 0.15);
+  }
+
+  win() {
+    const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5, 1318.5];
+    notes.forEach((f, i) => {
+      this.playTone(f, 'triangle', 0.25, 0.22, i * 0.11);
+    });
+  }
+
+  startUpbeatBGM() {
+    const leadMelody = [
+      523.25, 659.25, 783.99, 659.25, 880.00, 783.99, 659.25, 587.33,
+      523.25, 587.33, 659.25, 783.99, 659.25, 587.33, 523.25, 392.00
+    ];
+    const bassLine = [
+      130.81, 196.00, 130.81, 196.00, 174.61, 220.00, 174.61, 220.00,
+      130.81, 196.00, 130.81, 196.00, 196.00, 246.94, 130.81, 196.00
+    ];
+
+    this.bgmTimer = setInterval(() => {
+      if (this.isMuted || !this.ctx || this.ctx.state !== 'running') return;
+      const idx = this.step % leadMelody.length;
+      this.playTone(leadMelody[idx], 'triangle', 0.14, 0.04, 0);
+      this.playTone(bassLine[idx], 'sine', 0.15, 0.055, 0);
+      this.step++;
+    }, 185);
+  }
+}
+
+const sfx = new FastArcadeSound();
+
+/* ==========================================================================
+   2. คลังโจทย์การหาร 100 โจทย์ (2 หลัก ÷ 1 หลัก) ไม่ซ้ำรอบ
+   ========================================================================== */
+function build100QuestionBank() {
+  const bank = [];
+  for (let divisor = 2; divisor <= 9; divisor++) {
+    const minQ = Math.ceil(10 / divisor);
+    const maxQ = Math.floor(99 / divisor);
+    for (let quotient = minQ; quotient <= maxQ; quotient++) {
+      const dividend = divisor * quotient;
+      bank.push({
+        id: `${dividend}/${divisor}`,
+        dividend,
+        divisor,
+        quotient
+      });
+    }
+  }
+  for (let dividend = 10; bank.length < 100; dividend++) {
+    const id = `${dividend}/1`;
+    if (!bank.some(q => q.id === id)) {
+      bank.push({
+        id,
+        dividend,
+        divisor: 1,
+        quotient: dividend
+      });
+    }
+  }
+  return bank.slice(0, 100);
+}
+
+const QUESTION_BANK_100 = build100QuestionBank();
+const USED_BANK_STORAGE_KEY = 'div_battle_100_used_ids_v1';
+
+function loadUsedQuestionIds() {
+  try {
+    const raw = localStorage.getItem(USED_BANK_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch (e) {}
+  return [];
+}
+
+function saveUsedQuestionIds(ids) {
+  try {
+    localStorage.setItem(USED_BANK_STORAGE_KEY, JSON.stringify(ids));
+  } catch (e) {}
+}
+
+function shuffleArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function draw10UniqueQuestionsFromBank() {
+  let usedIds = loadUsedQuestionIds();
+  let available = QUESTION_BANK_100.filter(q => !usedIds.includes(q.id));
+
+  if (available.length < 10) {
+    const last10 = usedIds.slice(-10);
+    usedIds = [...last10];
+    available = QUESTION_BANK_100.filter(q => !usedIds.includes(q.id));
+  }
+
+  const picked = shuffleArray(available).slice(0, 10);
+  const updatedUsed = [...usedIds, ...picked.map(q => q.id)];
+  saveUsedQuestionIds(updatedUsed);
+  return picked;
+}
+
+/* ==========================================================================
+   3. รายชื่อตัวละครให้เลือกก่อนเริ่มเกม
+   ========================================================================== */
+const AVATARS = ['🥷🏻', '🤴🏻', '🧛‍♀️', '😼', '👹', '👻', '🤠', '👾', '🧝🏻‍♀️', '🧚🏼', '🧞‍♂️', '🐲', '☃️'];
+
+const game = {
+  avatars: { 1: '🥷🏻', 2: '🤴🏻' },
+  questions: [],
+  currentIndex: 0,
+  activePlayer: 1,
+  scores: { 1: 0, 2: 0 },
+  timeLeft: { 1: 60, 2: 60 },
+  timerInterval: null,
+  currentInput: '',
+  isLocked: false,
+  isGameOver: false
+};
+
+function renderAvatarSelectors() {
+  [1, 2].forEach(player => {
+    const container = document.getElementById(`avatar-list-${player}`);
+    container.innerHTML = '';
+    AVATARS.forEach(emoji => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'avatar-choice' + (game.avatars[player] === emoji ? ' selected' : '');
+      btn.textContent = emoji;
+      btn.addEventListener('click', () => {
+        sfx.unlock();
+        sfx.tap();
+        game.avatars[player] = emoji;
+        renderAvatarSelectors();
+      });
+      container.appendChild(btn);
+    });
+  });
+}
+
+/* ==========================================================================
+   4. สร้างแป้นพิมพ์ตัวเลขทั้ง 2 ฝั่ง
+   ========================================================================== */
+const keysLayout = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'ลบ', '0', 'ตอบ'];
+
+document.querySelectorAll('.numpad').forEach(pad => {
+  const player = Number(pad.dataset.player);
+  keysLayout.forEach(key => {
+    const btn = document.createElement('button');
+    btn.className = 'num-btn';
+    btn.textContent = key;
+    if (key === 'ลบ') btn.classList.add('clear-btn');
+    if (key === 'ตอบ') btn.classList.add('submit-btn');
+    btn.addEventListener('click', () => handleKeyPress(player, key));
+    pad.appendChild(btn);
+  });
+});
+
+/* ==========================================================================
+   5. ระบบเอฟเฟกต์พลุจากบนจอลงล่างจอ (เมื่อตอบถูก) & พลุฉลองจบเกม
+   ========================================================================== */
+const fxCanvas = document.getElementById('fx-canvas');
+const fxCtx = fxCanvas.getContext('2d');
+let fxAnimId = null;
+let fxParticles = [];
+let victoryLoopActive = false;
+
+function resizeFxCanvas() {
+  fxCanvas.width = window.innerWidth;
+  fxCanvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeFxCanvas);
+resizeFxCanvas();
+
+function triggerTopDownFireworks(teamColor) {
+  const palette = [teamColor, '#ffd700', '#00e676', '#ffffff', '#ff8c00', '#00c8ff', '#ff4da6'];
+  const burstCount = 5;
+
+  for (let b = 0; b < burstCount; b++) {
+    const originX = (fxCanvas.width * (b + 1)) / (burstCount + 1) + (Math.random() * 50 - 25);
+    const originY = Math.random() * 65 + 20;
+
+    for (let i = 0; i < 34; i++) {
+      const spreadAngle = Math.PI * 0.12 + Math.random() * (Math.PI * 0.76);
+      const speed = Math.random() * 5.2 + 2.2;
+      fxParticles.push({
+        x: originX,
+        y: originY,
+        vx: Math.cos(spreadAngle) * speed,
+        vy: Math.sin(spreadAngle) * speed,
+        gravity: 0.14,
+        alpha: 1,
+        decay: Math.random() * 0.012 + 0.011,
+        color: palette[Math.floor(Math.random() * palette.length)],
+        size: Math.random() * 4 + 2.2
+      });
+    }
+  }
+  ensureFxLoop();
+}
+
+function spawnFullVictoryFirework() {
+  const x = Math.random() * fxCanvas.width * 0.86 + fxCanvas.width * 0.07;
+  const y = Math.random() * fxCanvas.height * 0.48 + fxCanvas.height * 0.06;
+  const colors = ['#00c8ff', '#ff4da6', '#ff8c00', '#ffd700', '#00e676', '#ffffff'];
+  const color = colors[Math.floor(Math.random() * colors.length)];
+
+  for (let i = 0; i < 45; i++) {
+    const angle = (Math.PI * 2 * i) / 45;
+    const speed = Math.random() * 5.2 + 1.8;
+    fxParticles.push({
+      x,
+      y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      gravity: 0.05,
+      alpha: 1,
+      decay: 0.013,
+      color,
+      size: Math.random() * 3.5 + 1.8
+    });
+  }
+}
+
+function ensureFxLoop() {
+  if (fxAnimId) return;
+
+  function renderFx() {
+    fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+
+    if (victoryLoopActive && Math.random() < 0.12) {
+      spawnFullVictoryFirework();
+    }
+
+    for (let i = fxParticles.length - 1; i >= 0; i--) {
+      const p = fxParticles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += p.gravity;
+      p.alpha -= p.decay;
+
+      if (p.alpha <= 0 || p.y > fxCanvas.height + 20) {
+        fxParticles.splice(i, 1);
+        continue;
+      }
+
+      fxCtx.save();
+      fxCtx.globalAlpha = Math.max(0, p.alpha);
+      fxCtx.fillStyle = p.color;
+      fxCtx.shadowBlur = 10;
+      fxCtx.shadowColor = p.color;
+      fxCtx.beginPath();
+      fxCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      fxCtx.fill();
+      fxCtx.restore();
+    }
+
+    if (fxParticles.length > 0 || victoryLoopActive) {
+      fxAnimId = requestAnimationFrame(renderFx);
+    } else {
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+      fxAnimId = null;
+    }
+  }
+
+  fxAnimId = requestAnimationFrame(renderFx);
+}
+
+function stopVictoryFireworks() {
+  victoryLoopActive = false;
+  fxParticles = [];
+  if (fxAnimId) {
+    cancelAnimationFrame(fxAnimId);
+    fxAnimId = null;
+  }
+  fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+}
+
+function triggerScreenShake() {
+  const appEl = document.getElementById('app');
+  appEl.classList.remove('screen-shake-active');
+  void appEl.offsetWidth;
+  appEl.classList.add('screen-shake-active');
+  setTimeout(() => {
+    appEl.classList.remove('screen-shake-active');
+  }, 600);
+}
+
+/* ==========================================================================
+   6. ระบบจับเวลาฝั่งละ 1 นาที และอัปเดตเส้นชัยตรงกลาง
+   ========================================================================== */
+function formatTime(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `⏱️ ${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+function updateTimersUI() {
+  const t1El = document.getElementById('timer-p1');
+  const t2El = document.getElementById('timer-p2');
+  t1El.textContent = formatTime(game.timeLeft[1]);
+  t2El.textContent = formatTime(game.timeLeft[2]);
+
+  t1El.classList.toggle('low-time', game.timeLeft[1] <= 10);
+  t2El.classList.toggle('low-time', game.timeLeft[2] <= 10);
+}
+
+function startTurnTimer() {
+  stopTurnTimer();
+  game.timerInterval = setInterval(() => {
+    if (game.isLocked || game.isGameOver) return;
+    const p = game.activePlayer;
+    if (game.timeLeft[p] > 0) {
+      game.timeLeft[p]--;
+      updateTimersUI();
+      if (game.timeLeft[p] <= 5 && game.timeLeft[p] > 0) {
+        sfx.playTone(880, 'sine', 0.06, 0.1);
+      }
+    }
+    if (game.timeLeft[p] <= 0) {
+      stopTurnTimer();
+      finishGame(`⏰ หมดเวลาของ ผู้เล่น ${p}!`);
+    }
+  }, 1000);
+}
+
+function stopTurnTimer() {
+  if (game.timerInterval) {
+    clearInterval(game.timerInterval);
+    game.timerInterval = null;
+  }
+}
+
+function updateRaceTrack() {
+  const p1Left = 6 + Math.min(game.scores[1], 5) * 8;
+  const p2Left = 94 - Math.min(game.scores[2], 5) * 8;
+  document.getElementById('racer-p1').style.left = `${p1Left}%`;
+  document.getElementById('racer-p2').style.left = `${p2Left}%`;
+}
+
+function updateScoreboardUI() {
+  document.getElementById('p1-score').textContent = game.scores[1];
+  document.getElementById('p2-score').textContent = game.scores[2];
+  updateRaceTrack();
+}
+
+/* ==========================================================================
+   7. เริ่มเกม สลับฝั่งเล่น และตรวจคำตอบ
+   ========================================================================== */
+function startNewMatch() {
+  sfx.unlock();
+  sfx.tap();
+  stopVictoryFireworks();
+
+  game.questions = draw10UniqueQuestionsFromBank();
+  game.currentIndex = 0;
+  game.activePlayer = 1;
+  game.scores = { 1: 0, 2: 0 };
+  game.timeLeft = { 1: 60, 2: 60 };
+  game.currentInput = '';
+  game.isLocked = false;
+  game.isGameOver = false;
+
+  document.getElementById('hud-avatar-1').textContent = game.avatars[1];
+  document.getElementById('hud-avatar-2').textContent = game.avatars[2];
+  document.getElementById('racer-p1').textContent = game.avatars[1];
+  document.getElementById('racer-p2').textContent = game.avatars[2];
+  document.getElementById('panel-avatar-1').textContent = game.avatars[1];
+  document.getElementById('panel-avatar-2').textContent = game.avatars[2];
+
+  document.getElementById('start-overlay').classList.add('hidden');
+  document.getElementById('end-overlay').classList.add('hidden');
+
+  updateScoreboardUI();
+  updateTimersUI();
+  renderCurrentTurn();
+  startTurnTimer();
+}
+
+function renderCurrentTurn() {
+  game.currentInput = '';
+  game.isLocked = false;
+
+  const q = game.questions[game.currentIndex];
+  const isP1 = game.activePlayer === 1;
+
+  document.getElementById('round-badge').textContent = `ข้อที่ ${game.currentIndex + 1} / 10`;
+  document.getElementById('q-dividend').textContent = q.dividend;
+  document.getElementById('q-divisor').textContent = q.divisor;
+  document.getElementById('answer-slot').textContent = '?';
+  document.getElementById('feedback-msg').textContent = '';
+
+  const topP1 = document.getElementById('top-p1-card');
+  const topP2 = document.getElementById('top-p2-card');
+  const panel1 = document.getElementById('panel-p1');
+  const panel2 = document.getElementById('panel-p2');
+
+  if (isP1) {
+    topP1.classList.add('active-turn');
+    topP2.classList.remove('active-turn');
+    panel1.classList.replace('inactive', 'active');
+    panel2.classList.replace('active', 'inactive');
+    document.getElementById('status-p1').textContent = 'กดตัวเลขคำตอบเลย!';
+    document.getElementById('status-p2').textContent = 'รอผู้เล่น 1 ตอบ...';
+  } else {
+    topP2.classList.add('active-turn');
+    topP1.classList.remove('active-turn');
+    panel2.classList.replace('inactive', 'active');
+    panel1.classList.replace('active', 'inactive');
+    document.getElementById('status-p2').textContent = 'กดตัวเลขคำตอบเลย!';
+    document.getElementById('status-p1').textContent = 'รอผู้เล่น 2 ตอบ...';
+  }
+}
+
+function handleKeyPress(player, key) {
+  if (game.isLocked || game.isGameOver || player !== game.activePlayer) return;
+  sfx.unlock();
+
+  if (key === 'ลบ') {
+    sfx.tap();
+    game.currentInput = game.currentInput.slice(0, -1);
+    document.getElementById('answer-slot').textContent = game.currentInput || '?';
+    return;
+  }
+
+  if (key === 'ตอบ') {
+    if (game.currentInput === '') return;
+    checkAnswer();
+    return;
+  }
+
+  if (game.currentInput.length < 2) {
+    sfx.tap();
+    game.currentInput += key;
+    document.getElementById('answer-slot').textContent = game.currentInput;
+  }
+}
+
+function checkAnswer() {
+  game.isLocked = true;
+  const q = game.questions[game.currentIndex];
+  const userAns = Number(game.currentInput);
+  const feedback = document.getElementById('feedback-msg');
+
+  if (userAns === q.quotient) {
+    sfx.cheerCorrect();
+    const teamColor = game.activePlayer === 1 ? '#00c8ff' : '#ff4da6';
+    triggerTopDownFireworks(teamColor);
+
+    game.scores[game.activePlayer] += 1;
+    updateScoreboardUI();
+    feedback.style.color = 'var(--green)';
+    feedback.textContent = `🎉 เย้! ถูกต้อง ผู้เล่น ${game.activePlayer} ได้ +1 คะแนน`;
+  } else {
+    sfx.wrong();
+    triggerScreenShake();
+    feedback.style.color = '#ff6b8b';
+    feedback.textContent = `💥 ผิดจ้า! คำตอบที่ถูกคือ ${q.quotient}`;
+  }
+
+  setTimeout(() => {
+    if (game.isGameOver) return;
+    if (game.currentIndex >= 9) {
+      finishGame('สรุปผลการแข่งขันทั้ง 10 ข้อ');
+    } else {
+      game.currentIndex += 1;
+      game.activePlayer = game.activePlayer === 1 ? 2 : 1;
+      renderCurrentTurn();
+    }
+  }, 1350);
+}
+
+/* ==========================================================================
+   8. หน้าสรุปผลผู้ชนะ + เอฟเฟกต์พลุเต็มจอตลอดเวลา
+   ========================================================================== */
+function finishGame(reasonText) {
+  if (game.isGameOver) return;
+  game.isGameOver = true;
+  stopTurnTimer();
+  sfx.win();
+
+  const s1 = game.scores[1];
+  const s2 = game.scores[2];
+
+  document.getElementById('final-name-1').textContent = `${game.avatars[1]} ผู้เล่น 1 (ฝั่งซ้าย)`;
+  document.getElementById('final-name-2').textContent = `${game.avatars[2]} ผู้เล่น 2 (ฝั่งขวา)`;
+  document.getElementById('final-p1').textContent = s1;
+  document.getElementById('final-p2').textContent = s2;
+  document.getElementById('winner-subtitle').textContent = reasonText;
+
+  const titleEl = document.getElementById('winner-title');
+  if (game.timeLeft[1] <= 0) {
+    titleEl.textContent = '🏆 ผู้เล่น(ขวา)ชนะ!';
+  } else if (game.timeLeft[2] <= 0) {
+    titleEl.textContent = '🏆 ผู้เล่น(ซ้าย)ชนะ!';
+  } else if (s1 > s2) {
+    titleEl.textContent = '🏆 ผู้เล่น(ซ้าย)ชนะ!';
+  } else if (s2 > s1) {
+    titleEl.textContent = '🏆 ผู้เล่น(ขวา)ชนะ!';
+  } else {
+    titleEl.textContent = '🤝 เสมอกันทั้ง 2 ฝั่ง!';
+  }
+
+  document.getElementById('end-overlay').classList.remove('hidden');
+
+  victoryLoopActive = true;
+  spawnFullVictoryFirework();
+  spawnFullVictoryFirework();
+  ensureFxLoop();
+}
+
+window.addEventListener('keydown', e => {
+  if (game.isLocked || game.isGameOver) return;
+  if (!document.getElementById('start-overlay').classList.contains('hidden')) return;
+
+  if (e.key >= '0' && e.key <= '9') {
+    handleKeyPress(game.activePlayer, e.key);
+  } else if (e.key === 'Backspace' || e.key === 'Delete') {
+    handleKeyPress(game.activePlayer, 'ลบ');
+  } else if (e.key === 'Enter') {
+    handleKeyPress(game.activePlayer, 'ตอบ');
+  }
+});
+
+document.getElementById('btn-audio').addEventListener('click', () => sfx.toggleMute());
+document.getElementById('btn-start').addEventListener('click', startNewMatch);
+document.getElementById('btn-restart').addEventListener('click', startNewMatch);
+
+renderAvatarSelectors();
+</script>
+</body>
+</html>
